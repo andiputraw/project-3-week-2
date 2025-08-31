@@ -1,0 +1,45 @@
+# docker-compose.yml
+
+version: '3.8'
+
+services:
+  # PHP/Apache Service
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: my-php-app
+    depends_on:
+      - db
+    ports:
+      - "6969:80"
+    volumes:
+      # Mounts the project directory into the container for live code changes
+      - ./:/var/www/html
+    environment:
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_DATABASE=mydatabase
+      - DB_USERNAME=myuser
+      - DB_PASSWORD=mysecretpassword
+    restart: unless-stopped
+
+  # MySQL Database Service
+  db:
+    image: mysql:8.0
+    container_name: my-mysql-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: mydatabase
+      MYSQL_USER: myuser
+      MYSQL_PASSWORD: mysecretpassword
+      MYSQL_ROOT_PASSWORD: myrootsecretpassword
+    volumes:
+      # Persists database data on the host machine
+      - db_data:/var/lib/mysql
+    ports:
+      # Exposes MySQL port to the host for external tools (e.g., DBeaver)
+      - "3306:3306"
+
+volumes:
+  db_data:
